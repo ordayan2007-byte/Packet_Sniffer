@@ -1,5 +1,5 @@
 #include "DataLink.h"
-#include "protStructsL2.h"
+#include "Network.h"
 
 /**
  * @brief recives a buffer and prints the arguments of the dataLink layer
@@ -9,25 +9,16 @@ int Ethernet_Parsing(unsigned char * buffer)
 {
     struct ether_header* ethernet = (struct ether_header*) buffer;
     unsigned short etherType = ntohs(ethernet->ether_type);
+    uint8_t vlan_len = 0;
 
-    printf("Layer 2\n");
+    printf("---Layer 2---\n");
     printf("Protocol: Ethernet II\n");
-    printf("dest MAC is: %02X:%02X:%02X:%02X:%02X:%02X\n",
-       (unsigned int)ethernet->ether_dhost[0],
-       (unsigned int)ethernet->ether_dhost[1],
-       (unsigned int)ethernet->ether_dhost[2],
-       (unsigned int)ethernet->ether_dhost[3],
-       (unsigned int)ethernet->ether_dhost[4],
-       (unsigned int)ethernet->ether_dhost[5]);
 
-    printf("src MAC is: %02X:%02X:%02X:%02X:%02X:%02X\n",
-       (unsigned int)ethernet->ether_shost[0],
-       (unsigned int)ethernet->ether_shost[1],
-       (unsigned int)ethernet->ether_shost[2],
-       (unsigned int)ethernet->ether_shost[3],
-       (unsigned int)ethernet->ether_shost[4],
-       (unsigned int)ethernet->ether_shost[5]);
+    printf("dest MAC is: ");
+    print_MAC(ethernet->ether_dhost);
 
+    printf("src MAC is: ");
+    print_MAC(ethernet->ether_shost);
 
     if (etherType == 0x8100)
     {
@@ -37,24 +28,33 @@ int Ethernet_Parsing(unsigned char * buffer)
         printf("dei: %d\n", (vlan->tci>>12) & 0x01);
         printf("vid: %d\n", vlan->tci & 0x0FFF);
         etherType = ntohs(vlan->vlan_next_type);
+        vlan_len = 4;
     }
 
     char * protocol_name;
     switch (etherType)
     {
     case 0x0800:
-        protocol_name = "IPv4";
+        IPv4_parsing(buffer + 14 + vlan_len);
         break;
     case 0x0806:
         protocol_name = "ARP";
         break;
     default:
-        protocol_name = "unknown protocol";
+        printf("unknown protocol (%04X)\n\n", ethernet->ether_type);
         break;
     }
     
-    printf ("etherType: %04X - %s\n\n", etherType, protocol_name);
-    
     return 1;
 
+}
+
+int print_MAC(uint8_t MAC[])
+{
+    printf("%02X:%02X:%02X:%02X:%02X:%02X\n",MAC[0],MAC[1],MAC[2],MAC[3],MAC[4],MAC[5]);
+}
+
+int ARP_parsing()
+{
+    
 }

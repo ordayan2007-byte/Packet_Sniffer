@@ -25,7 +25,7 @@ int main()
             return EXIT_FAILURE;
         }
 
-        printf("#%d socket: %d\n", sock_count, recv_len);
+        printf("#%d frame - len: %d\n", sock_count, recv_len);
         Ethernet_Parsing(buffer);
 
     }
