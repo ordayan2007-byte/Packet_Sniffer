@@ -9,6 +9,7 @@
 #define BUFFER_SIZE 65536
 #define ETH_MAC_ALEN 6
 #define ARP_MAC_ALEN 6
+#define ARP_IP_ALEN 4
 
 /**
  * @brief ethernet header basic struct without vlan
@@ -40,9 +41,14 @@ struct ARP_header
   uint8_t hardware_size;
   uint8_t protocol_size;
   uint16_t Opcode;
-  uint8_t Sender_MAC[];
-}
+  uint8_t sender_MAC[ARP_MAC_ALEN];
+  uint8_t sender_IP[ARP_IP_ALEN];
+  uint8_t target_MAC[ARP_MAC_ALEN];
+  uint8_t target_IP[ARP_IP_ALEN];
+} __attribute__((packed));
 
 
 int Ethernet_Parsing(unsigned char* buffer);
-int print_MAC(uint8_t MAC[]);
+void print_MAC(uint8_t MAC[]);
+void print_IP(uint8_t IP[]);
+int ARP_parsing(unsigned char * buffer);

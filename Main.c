@@ -15,7 +15,7 @@ int main()
     memset(buffer, 0, BUFFER_SIZE);
 
     //while (1)
-    for(int i = 0; i < 4; i++) 
+    for(int i = 0; i < 8; i++) 
     {
         int recv_len = recv_raw_packet(sock_raw_fd, buffer, BUFFER_SIZE);
         if(recv_len <= 0) 

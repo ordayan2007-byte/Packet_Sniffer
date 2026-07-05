@@ -22,7 +22,7 @@ int Ethernet_Parsing(unsigned char * buffer)
 
     if (etherType == 0x8100)
     {
-        struct vlan_header* vlan = (struct vlan_header*) (buffer+12);
+        struct vlan_header* vlan = (struct vlan_header*) (buffer + 12);
         printf("tpid: 0x8100 (vlan)");
         printf("PCP: %d\n", (vlan->tci>>13) & 0x07);
         printf("dei: %d\n", (vlan->tci>>12) & 0x01);
@@ -31,14 +31,13 @@ int Ethernet_Parsing(unsigned char * buffer)
         vlan_len = 4;
     }
 
-    char * protocol_name;
     switch (etherType)
     {
     case 0x0800:
         IPv4_parsing(buffer + 14 + vlan_len);
         break;
     case 0x0806:
-        protocol_name = "ARP";
+        ARP_parsing(buffer + 14 + vlan_len);
         break;
     default:
         printf("unknown protocol (%04X)\n\n", ethernet->ether_type);
@@ -46,15 +45,47 @@ int Ethernet_Parsing(unsigned char * buffer)
     }
     
     return 1;
-
 }
 
-int print_MAC(uint8_t MAC[])
+void print_MAC(uint8_t MAC[])
 {
     printf("%02X:%02X:%02X:%02X:%02X:%02X\n",MAC[0],MAC[1],MAC[2],MAC[3],MAC[4],MAC[5]);
 }
 
-int ARP_parsing()
+void print_IP(uint8_t IP[])
 {
-    
+    printf("%d.%d.%d.%d", IP[0], IP[1], IP[2], IP[3]);
 }
+
+
+int ARP_parsing(unsigned char * buffer)
+{
+    struct ARP_header * header = (struct ARP_header *)buffer;
+
+    printf("current protocol: ARP");
+    
+    printf("hardware type: %04X\n", ntohs(header->hardware_type));
+
+    printf("protocol type: %04X\n", ntohs(header->protocol_type));
+
+    printf("hardware size: %d\n", header->hardware_size);
+
+    printf("protocol size: %d\n", header->protocol_size);
+
+    printf("Opcode: %04X\n", ntohs(header->Opcode));
+
+    printf("sender MAC: ");
+    print_MAC(header->sender_MAC);
+
+    printf("sender IP: ");
+    print_IP(header->sender_IP);
+
+    printf("target MAC: ");
+    print_MAC(header->target_MAC);
+
+    printf("target IP: ");
+    print_IP(header->target_IP);
+    return 1;
+
+}
+
